@@ -137,10 +137,7 @@ mod tests {
             session_id: "session-1".into(),
             ticket: " ".into(),
         };
-        assert_eq!(
-            join.validate(),
-            Err(ValidationError::EmptyField("ticket"))
-        );
+        assert_eq!(join.validate(), Err(ValidationError::EmptyField("ticket")));
     }
 
     #[test]
