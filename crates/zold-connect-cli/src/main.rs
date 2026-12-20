@@ -1,11 +1,7 @@
 use clap::{Parser, Subcommand};
 
 #[derive(Debug, Parser)]
-#[command(
-    name = "zold",
-    version,
-    about = "Secure temporary remote-shell access"
-)]
+#[command(name = "zold", version, about = "Secure temporary remote-shell access")]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
