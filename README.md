@@ -40,6 +40,18 @@ GitHub authentication proves account identity; it does not by itself provide net
 - `crates/zold-connect-relay`: relay service scaffold.
 - `crates/zold-connect-protocol`: versioned message types and boundary validation shared by the client and relay.
 
+## GitHub Device Flow (early implementation)
+
+The CLI includes an initial browser-based GitHub authorization command:
+
+```sh
+ZOLD_GITHUB_CLIENT_ID=your_oauth_app_client_id zold auth login
+```
+
+Create a GitHub OAuth App in your GitHub Developer Settings and enable **Device Flow** for it. The Client ID is public application configuration, not a password or token. Do not put an OAuth client secret in the CLI or repository. The command displays a short one-time code, waits for browser approval, verifies the account, and discards the access token without saving it.
+
+This is identity verification only. It does not yet create a relay session or enable a remote shell. Persistent sign-in will be added only with an OS credential-store integration.
+
 ## Development
 
 Requires a recent stable Rust toolchain.
