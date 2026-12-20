@@ -9,10 +9,30 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  test:
+    name: Build, test and run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Check workspace
-        run: cargo check --workspace
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run tests
+        run: cargo test --workspace
+      - name: Build release binaries
+        run: cargo build --workspace --release
+      - name: Run CLI smoke tests
+        run: |
+          ./target/release/zold --version
+          ./target/release/zold --help
+          ./target/release/zold status
+          ./target/release/zold-connect-relay --help
+      - name: Upload Linux binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: zold-connect-linux-x86_64
+          path: |
+            target/release/zold
+            target/release/zold-connect-relay
+          if-no-files-found: error
+          retention-days: 7
