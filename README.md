@@ -1,75 +1,81 @@
 # ZOLD Connect
 
-Secure, temporary remote-shell access for devices you authorize.
+Direct SSH remote-shell client for devices you authorize.
 
-> **Status: early development.** This repository is a scaffold, not a working remote-access service yet. Do not use it to expose a shell.
+> **Status: early development.** The CLI now launches the system OpenSSH client directly. It does not route terminal traffic through a ZOLD relay. The Android app remains a UI prototype.
 
-## Goal
+## Direct connection
 
-Connect to a temporary Linux environment with:
+ZOLD delegates the encrypted connection and interactive terminal to the installed OpenSSH client:
 
 ```sh
-zold connect
+zold connect user@192.168.1.20
+zold connect user@example.net --port 2222
+zold connect my-host --identity ~/.ssh/id_ed25519
 ```
 
-The design is independent from Zold-Kernel and targets Termux/Android, Linux, macOS, and Windows clients.
+- No ZOLD relay or intermediary server is involved.
+- Your SSH private key stays on your device.
+- OpenSSH keeps its normal host-key verification; do not disable it.
+- You can use keys already loaded in your SSH agent or aliases from `~/.ssh/config`.
+- `zold connect` does not create accounts or enable an SSH server on the remote device.
 
-## Planned architecture
+### Requirements on the remote device
 
-- **CLI (Rust):** device setup, GitHub sign-in, session creation, connection and disconnect.
-- **Control plane:** validates GitHub identity and issues short-lived, single-session grants.
-- **Relay:** outbound-only encrypted connections so the remote host does not need an inbound public SSH port.
-- **SSH:** ephemeral per-session credentials; private keys remain on the client and are never uploaded.
-- **Expiry/revocation:** short TTL, explicit disconnect, and automatic cleanup.
+The destination must already run an SSH server (such as OpenSSH `sshd`) and have your public key authorized for the account you connect as. Keep password/key authentication and host access under the device owner's control. On the client, install the OpenSSH client and verify it with `ssh -V`.
 
-GitHub authentication proves account identity; it does not by itself provide network connectivity. The relay is a separate required component.
+Direct networking is required: the devices can be on the same trusted LAN, or the remote owner can provide a reachable address and appropriately configured network access. If the remote device is behind NAT/firewall and has no reachable route, a direct connection cannot be established without changing network reachability. ZOLD does not silently add a tunnel or relay.
 
-## Security principles
+## Commands
 
-- Never request or store a user's GitHub password, personal access token, or SSH private key.
-- Use GitHub OAuth Device Flow or another supported authorization flow; store tokens in the OS credential store where available.
-- Bind every session to an authenticated account and an explicitly authorized device.
-- Use one-time, short-lived session tickets and mutual authentication between relay peers.
-- Keep relay traffic encrypted end-to-end; do not expose an unauthenticated shell.
-- Log session metadata, never credentials or terminal contents.
-- Revoke session credentials on disconnect and expiry.
+```sh
+zold connect user@host
+zold connect user@host --port 22
+zold connect user@host --identity ~/.ssh/id_ed25519
+zold status
+zold auth login
+```
 
-## Android app (early UI prototype)\n\nThe Rust Android app lives in `apps/zold-connect-android`. GitHub Actions builds an Android APK for `arm64-v8a` and uploads it as the `zold-connect-android-apk` artifact when the workflow succeeds. The current screen includes the playful moving access button, but GitHub OAuth and remote shell access are not wired into the APK yet.\n\n## Workspace
+The SSH client handles interactive terminal input, authentication, host-key checks, and disconnect behavior. The destination is passed as a process argument, not interpreted by a shell.
 
-- `crates/zold-connect-cli`: user-facing CLI.
-- `crates/zold-connect-relay`: relay service scaffold.
-- `crates/zold-connect-protocol`: versioned message types and boundary validation shared by the client and relay.
+## GitHub Device Flow
 
-## GitHub Device Flow (early implementation)
-
-The CLI includes an initial browser-based GitHub authorization command:
+The optional GitHub command verifies account identity; it is not required for direct SSH and does not grant access to an SSH host:
 
 ```sh
 ZOLD_GITHUB_CLIENT_ID=your_oauth_app_client_id zold auth login
 ```
 
-Create a GitHub OAuth App in your GitHub Developer Settings and enable **Device Flow** for it. The Client ID is public application configuration, not a password or token. Do not put an OAuth client secret in the CLI or repository. The command displays a short one-time code, waits for browser approval, verifies the account, and discards the access token without saving it.
+Create a GitHub OAuth App in your GitHub Developer Settings and enable **Device Flow**. The Client ID is public application configuration, not a password or token. Do not put an OAuth client secret in the CLI or repository. The command displays a short one-time code, waits for browser approval, verifies the account, and discards the access token without saving it.
 
-This is identity verification only. It does not yet create a relay session or enable a remote shell. Persistent sign-in will be added only with an OS credential-store integration.
+## Android app
+
+The Rust Android app lives in `apps/zold-connect-android`. It is currently a UI prototype; direct SSH integration is not wired into the APK.
+
+## Workspace
+
+- `crates/zold-connect-cli`: direct OpenSSH client wrapper and optional GitHub identity check.
+- `crates/zold-connect-relay`: retained placeholder; not used by direct SSH.
+- `crates/zold-connect-protocol`: early protocol types; not used by the direct SSH path.
 
 ## Development
 
 Requires a recent stable Rust toolchain.
 
 ```sh
-cargo check --workspace
+cargo fmt --all -- --check
+cargo test --workspace
 cargo run -p zold-connect-cli -- --help
 ```
 
-## Roadmap
+## Security notes
 
-1. CLI skeleton and initial versioned protocol definitions (in progress).
-2. GitHub identity verification and device authorization.
-3. Session-ticket service with expiry and revocation.
-4. Encrypted outbound relay transport.
-5. Ephemeral SSH credential provisioning and secure cleanup.
-6. Integration tests and platform packages.
+- Never paste private keys, passwords, or access tokens into chat or commit them to this repository.
+- Keep private keys on the client device and protect them with appropriate filesystem permissions.
+- Verify the SSH host fingerprint on first connection through a trusted channel.
+- Do not use `StrictHostKeyChecking=no`; ZOLD intentionally leaves OpenSSH's normal host verification enabled.
+- Only connect to devices you own or have explicit permission to access.
 
 ## License
 
-Not selected yet.
+MIT
