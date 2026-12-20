@@ -1,2 +1,62 @@
-# zold-connect
-Secure temporary SSH connectivity powered by Rust and GitHub.
+# ZOLD Connect
+
+Secure, temporary remote-shell access for devices you authorize.
+
+> **Status: early development.** This repository is a scaffold, not a working remote-access service yet. Do not use it to expose a shell.
+
+## Goal
+
+Connect to a temporary Linux environment with:
+
+```sh
+zold connect
+```
+
+The design is independent from Zold-Kernel and targets Termux/Android, Linux, macOS, and Windows clients.
+
+## Planned architecture
+
+- **CLI (Rust):** device setup, GitHub sign-in, session creation, connection and disconnect.
+- **Control plane:** validates GitHub identity and issues short-lived, single-session grants.
+- **Relay:** outbound-only encrypted connections so the remote host does not need an inbound public SSH port.
+- **SSH:** ephemeral per-session credentials; private keys remain on the client and are never uploaded.
+- **Expiry/revocation:** short TTL, explicit disconnect, and automatic cleanup.
+
+GitHub authentication proves account identity; it does not by itself provide network connectivity. The relay is a separate required component.
+
+## Security principles
+
+- Never request or store a user's GitHub password, personal access token, or SSH private key.
+- Use GitHub OAuth Device Flow or another supported authorization flow; store tokens in the OS credential store where available.
+- Bind every session to an authenticated account and an explicitly authorized device.
+- Use one-time, short-lived session tickets and mutual authentication between relay peers.
+- Keep relay traffic encrypted end-to-end; do not expose an unauthenticated shell.
+- Log session metadata, never credentials or terminal contents.
+- Revoke session credentials on disconnect and expiry.
+
+## Workspace
+
+- `crates/zold-connect-cli`: user-facing CLI.
+- `crates/zold-connect-relay`: relay service scaffold.
+
+## Development
+
+Requires a recent stable Rust toolchain.
+
+```sh
+cargo check --workspace
+cargo run -p zold-connect-cli -- --help
+```
+
+## Roadmap
+
+1. CLI skeleton and protocol definitions.
+2. GitHub identity verification and device authorization.
+3. Session-ticket service with expiry and revocation.
+4. Encrypted outbound relay transport.
+5. Ephemeral SSH credential provisioning and secure cleanup.
+6. Integration tests and platform packages.
+
+## License
+
+Not selected yet.
