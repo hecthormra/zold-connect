@@ -1,0 +1,14 @@
+[package]
+name = "zold-connect-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+macroquad = "0.4"
+
+[package.metadata.android]
+package = "com.zold.connect"
+label = "ZOLD Connect"
+build_targets = ["aarch64-linux-android"]
