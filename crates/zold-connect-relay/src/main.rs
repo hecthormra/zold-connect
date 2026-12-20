@@ -6,7 +6,5 @@ fn main() {
         )
         .init();
 
-    tracing::warn!(
-        "ZOLD Connect relay is a scaffold only; it does not accept connections."
-    );
+    tracing::warn!("ZOLD Connect relay is a scaffold only; it does not accept connections.");
 }
