@@ -34,7 +34,7 @@ GitHub authentication proves account identity; it does not by itself provide net
 - Log session metadata, never credentials or terminal contents.
 - Revoke session credentials on disconnect and expiry.
 
-## Workspace
+## Android app (early UI prototype)\n\nThe Rust Android app lives in `apps/zold-connect-android`. GitHub Actions builds an Android APK for `arm64-v8a` and uploads it as the `zold-connect-android-apk` artifact when the workflow succeeds. The current screen includes the playful moving access button, but GitHub OAuth and remote shell access are not wired into the APK yet.\n\n## Workspace
 
 - `crates/zold-connect-cli`: user-facing CLI.
 - `crates/zold-connect-relay`: relay service scaffold.
