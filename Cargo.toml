@@ -4,6 +4,7 @@ members = [
     "crates/zold-connect-cli",
     "crates/zold-connect-relay",
     "crates/zold-connect-protocol",
+    "apps/zold-connect-android",
 ]
 
 [workspace.package]
