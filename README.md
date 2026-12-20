@@ -38,6 +38,7 @@ GitHub authentication proves account identity; it does not by itself provide net
 
 - `crates/zold-connect-cli`: user-facing CLI.
 - `crates/zold-connect-relay`: relay service scaffold.
+- `crates/zold-connect-protocol`: versioned message types and boundary validation shared by the client and relay.
 
 ## Development
 
@@ -50,7 +51,7 @@ cargo run -p zold-connect-cli -- --help
 
 ## Roadmap
 
-1. CLI skeleton and protocol definitions.
+1. CLI skeleton and initial versioned protocol definitions (in progress).
 2. GitHub identity verification and device authorization.
 3. Session-ticket service with expiry and revocation.
 4. Encrypted outbound relay transport.
